@@ -1,0 +1,34 @@
+(function () {
+    var current = null, expiry = null;
+    function el(id) { return document.getElementById(id); }
+    function clearVisitor() {
+        current = null; clearTimeout(expiry);
+        el('visitor').style.display = 'none'; el('waiting').style.display = 'block';
+        el('photo').removeAttribute('src');
+        ['name','mobile','reason','time'].forEach(function(id){el(id).textContent='';});
+    }
+    function poll() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', 'api/latest_visitor.php', true); xhr.timeout = 5000;
+        xhr.onload = function () {
+            try {
+                if (xhr.status !== 200) throw new Error('Request failed');
+                var v = JSON.parse(xhr.responseText).visitor;
+                el('status').textContent = 'Online';
+                if (!v) { clearVisitor(); }
+                else if (String(v.id) !== current) {
+                    current = String(v.id);
+                    el('name').textContent = v.name; el('mobile').textContent = '+91 ' + v.mobile;
+                    el('reason').textContent = v.reason; el('time').textContent = v.visit_time;
+                    el('photo').src = v.photo;
+                    el('visitor').removeAttribute('hidden'); el('visitor').style.display = 'flex'; el('waiting').style.display = 'none';
+                    clearTimeout(expiry); expiry = setTimeout(clearVisitor, v.remaining * 1000);
+                }
+            } catch (e) { el('status').textContent = 'Connection error'; }
+        };
+        xhr.onerror = xhr.ontimeout = function () { el('status').textContent = 'Reconnecting...'; };
+        xhr.onloadend = function () { setTimeout(poll, 3000); };
+        xhr.send();
+    }
+    clearVisitor(); poll();
+}());

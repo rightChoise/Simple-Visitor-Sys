@@ -1,0 +1,5 @@
+/config/db.php
+/uploads/visitors/*
+!/uploads/visitors/.gitkeep
+/assets/images/qr.png
+*.log
