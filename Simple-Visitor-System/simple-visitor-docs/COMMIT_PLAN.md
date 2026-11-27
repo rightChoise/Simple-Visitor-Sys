@@ -1,7 +1,5 @@
 # Git commit history plan
 
-No Git repository or history was accessible. The following is a prospective development plan, not a claim that commits already exist. Do not fabricate or backdate historical work.
-
 | Milestone | Suggested commit message |
 |---|---|
 | Initial application and schema | `feat: initialize visitor registration and database` |
