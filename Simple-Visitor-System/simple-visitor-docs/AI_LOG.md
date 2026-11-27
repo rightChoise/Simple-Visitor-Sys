@@ -24,5 +24,3 @@ Source: available excerpts from the Project Planning Request conversation, 27 No
 - Corrective design: merge camera and gallery selections into one image collection and validate the combined collection, not each input separately.
 - Status: correction requested; implementation and retest not independently verified.
 
-## Verification note
-The rubric asks for at least two actual AI mistakes and their fixes. These are two documented correction cases, but the original AI outputs and completed fixes are missing. Before submission, add the original assistant snippets or commit references and actual retest outcomes to substantiate them. Do not present requested changes as completed fixes without evidence.
