@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.log
+*.local.php
+/uploads/
+/backups/
+*.sql.gz
+.DS_Store
+Thumbs.db
