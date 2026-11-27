@@ -4,14 +4,20 @@
     function soundFailed() { soundEnabled = false; sound.textContent = 'Enable sound'; }
     function ring() { if (!soundEnabled) return; try { audio.currentTime = 0; var result = audio.play(); if (result && result.catch) result.catch(soundFailed); } catch(e) { soundFailed(); } }
     sound.onclick = function () { if (soundEnabled) { audio.pause(); soundFailed(); } else { soundEnabled = true; sound.textContent = 'Sound on / mute'; ring(); } };
-    document.getElementById('appearance').onclick = function () { document.body.className = document.body.className === 'light' ? '' : 'light'; try { localStorage.setItem('house-tv-theme', document.body.className); } catch(e) {} };
-    try { if (localStorage.getItem('house-tv-theme') === 'light') document.body.className = 'light'; } catch(e) {}
     function el(id) { return document.getElementById(id); }
     function clearVisitor() {
         current = null; clearTimeout(expiry);
         el('visitor').style.display = 'none'; el('waiting').style.display = 'block';
-        el('photo').removeAttribute('src');
+        el('photos').textContent = ''; 
         ['name','mobile','reason','time'].forEach(function(id){el(id).textContent='';});
+    }
+    var photoKey = '';
+    function renderPhotos(photos) {
+        var key = photos.join(',');
+        if (key === photoKey && el('photos').firstChild) return;
+        photoKey = key; el('photos').textContent = '';
+        if (!photos.length) { var p=document.createElement('p'); p.textContent='Photo no longer stored'; el('photos').appendChild(p); }
+        photos.forEach(function(src){ var img=document.createElement('img'); img.alt='Visitor photo'; img.src=src; img.onerror=function(){img.style.display='none';}; el('photos').appendChild(img); });
     }
     function poll() {
         var xhr = new XMLHttpRequest();
@@ -28,10 +34,11 @@
                     lastAlert = current;
                     el('name').textContent = v.name; el('mobile').textContent = '+91 ' + v.mobile;
                     el('reason').textContent = v.reason; el('time').textContent = v.visit_time;
-                    el('photo').src = v.photo;
+                    renderPhotos(v.photos || []);
                     el('visitor').removeAttribute('hidden'); el('visitor').style.display = 'flex'; el('waiting').style.display = 'none';
                     clearTimeout(expiry); expiry = setTimeout(clearVisitor, v.remaining * 1000);
                 }
+                if (v) renderPhotos(v.photos || []);
                 initialPoll = false;
             } catch (e) { el('status').textContent = 'Connection error'; }
         };

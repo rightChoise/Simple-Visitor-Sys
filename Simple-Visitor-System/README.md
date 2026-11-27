@@ -1,37 +1,33 @@
-# House Visitor Management System
+# House Visitor Management System v1.3
 
-A single-house college demonstration using PHP, MySQL, HTML, CSS and vanilla JavaScript. No external runtime dependencies or frameworks.
+Simple PHP/MySQL visitor check-in with light-only responsive Apple-inspired UI, a lightweight TV display, automatic QR and a local 3-second arrival chime. No external libraries.
 
 ## XAMPP setup
-1. Copy this folder into `C:\xampp\htdocs\` (keep the folder name `house-visitor-management-system`). Start Apache and MySQL in XAMPP.
-2. Open `http://localhost/phpmyadmin/`, choose Import, select `database.sql` and click Import/Go. It creates the database and two tables.
-3. Copy `config/db.example.php` to `config/db.php`. Set your database credentials and a private TV password. The example uses XAMPP's typical local root account and blank password; its TV password is `change-this-password` and must be changed before shared use.
-4. Open `http://localhost/house-visitor-management-system/` for check-in, and `http://localhost/house-visitor-management-system/tv.php` for the TV. Sign in with the configured TV password.
-5. Ensure PHP PDO MySQL and Fileinfo extensions are enabled, the uploads/visitors folder is writable, and PHP upload_max_filesize is at least 2M and post_max_size is greater than 2M.
+1. Extract the project into `C:\xampp\htdocs\house-visitor-management-system`.
+2. Start Apache and MySQL. Import `database.sql` in phpMyAdmin for a fresh install.
+3. Copy `config/db.example.php` to `config/db.php`; set credentials and a strong TV password.
+4. No PHP or MySQL settings changes are normally needed with standard XAMPP limits (2 MiB per upload, 8 MiB POST). If your installation has lower custom limits, choose smaller files.
+5. Open `http://localhost/house-visitor-management-system/` and `tv.php`. Sign in and enable sound once.
 
-## Phone, TV and QR
-For local testing, connect devices to the same accessible Wi-Fi. Find your computer's IPv4 address with `ipconfig`, for example `192.168.1.10`. Use `http://192.168.1.10/house-visitor-management-system/` on your phone and the same URL plus `tv.php` on the TV. Allow Apache through your local firewall if necessary. Do not use localhost on other devices. Keep the computer and XAMPP running.
-On the TV page, enter your actual visitor URL in Check-in URL and select Update QR. The QR is generated locally and can be downloaded as SVG for printing or display. The URL is stored in the TV session; for persistent setup add `visitor_url` to config/db.php. Maximum URL length is 106 bytes. Do not use localhost for mobile check-in. Press Enable sound once on the TV to hear a three-second test chime and unlock future arrival alerts. Refreshing the page may require enabling sound again. The initial poll silently restores any active visitor; later new visit IDs ring once. Audio support depends on the TV browser.
+## QR
+The TV automatically uses the request hostname/domain and HTTPS scheme; when opened via localhost it tries the server's route-selected IPv4 address (the network address also visible in ipconfig) or hostname resolution. No URL form. On a machine with VPNs or multiple adapters, open TV using the correct LAN IPv4 from ipconfig if the detected address is wrong. Phone and computer must share an accessible network. On public hosting use the public domain; behind a reverse proxy configure PHP HTTPS correctly or set optional `visitor_url` in private db.php. QR encoder supports URLs up to 106 bytes. Download is SVG.
 
-## Version 1.1 upgrade
-Back up your local `config/db.php` and `uploads/visitors/` before replacing source files. Keep your existing database; the schema is unchanged. Delete the obsolete `qr.php`. Visitor screens have responsive light/dark themes and system fonts; the TV uses simple solid surfaces for older browsers.
+## Photos and retention
+New visitor uploads 1–3 JPEG/PNG photos, maximum 2 MiB each and 6 MiB combined, using gallery and/or camera. Actual bytes are stored in `visitor_photos` as MEDIUMBLOB, not in uploads. A database advisory lock serializes registrations and a transaction inserts photos, deletes oldest IDs above 10 total across all visitors, and saves the visit. Existing visitors still enter only reason. If all their photos have expired, TV shows a placeholder. Visitor names, numbers and visit history remain. Database backups may still contain deleted photos. TV polls every 3 seconds; latest visit stays up to 5 minutes from submission. A new visit triggers a 3-second sound after enabling audio; multiple fast visits may be skipped.
 
-## Demo checklist
-- Enter a fresh Indian mobile number, name, JPG/PNG photo (up to 2 MB) and reason; submit.
-- Check the TV: full mobile, name, photo, reason and IST timestamp appear after the next poll.
-- Enter the same number again: only the reason is requested. The visitors table should still have one record and visits should have two.
-- Check that the display returns to waiting 300 seconds (5 minutes) after the latest visit was saved, including after refresh. New visits replace old ones; fast consecutive visits can be missed on screen but remain stored.
-- Try invalid phone numbers, empty reasons and non-image uploads; verify rejection. Try the API without a TV login; expect 401. Direct uploads access must return 403 under Apache.
+## Upgrade from v1.2
+Replace source files, keep private config and existing database. No SQL migration required. Camera capture is a native browser hint; desktop or unsupported devices may show a normal file picker.
 
-## Important limitations
-Local demonstration only. No OTP: a person can impersonate a saved mobile number; the visitor form does not reveal saved personal details. No admin/history UI, no remote-access deployment or rate limiting. Use fictional data in demos. Apache must honor the supplied .htaccess restrictions; never expose private uploads directly. Use HTTPS, stronger authentication, rate limiting, data retention/deletion controls and a non-root DB account before real deployment. Photos are retained until manually removed with their records. The TV displays the latest visit for the remaining portion of 300 seconds (5 minutes) since submission, not 300 seconds (5 minutes) after each browser refresh. The next poll is scheduled 3 seconds after the previous request completes. Older TV compatibility depends on the actual browser.
-
-## GitHub
-Do not commit `config/db.php`, QR images with private URLs, real uploads, database dumps or screenshots containing real personal data. `.gitignore` excludes the local configuration and uploaded photos. GitHub Pages cannot run PHP/MySQL.
+## Upgrade from v1.1
+Back up database, config and photos. Import `migration_v1.2.sql` once into the existing database instead of fresh schema. It preserves visitor/visit rows and makes the legacy photo column nullable. Old disk photos are not imported or displayed by this version; keep a private backup or securely remove them if not needed. New images obey the global cap. Replace files, remove obsolete theme.js, restore private config. Do not upload backups or visitor data to GitHub.
 
 ## Files
-- `index.php`: mobile entry and lookup; `visitor.php`: new/returning form; `submit.php`: validation and transactional save; `success.php`: confirmation.
-- `tv.php`: password-protected display; `api/latest_visitor.php`: authenticated JSON; `photo.php`: authenticated photo delivery.
-- `config/bootstrap.php`: shared session, PDO connection and helpers; `config/db.example.php`: sample settings.
-- `assets/css/`: mobile and TV styles; `assets/js/tv.js`: polling; `theme.js`: appearance control; `api/checkin_qr.php` and `config/qr_encoder.php`: local SVG QR generation; `assets/audio/arrival.wav`: original three-second chime.
-- `database.sql`: importable schema; `uploads/visitors/`: local image storage.
+- index.php / visitor.php / submit.php / success.php: check-in, lookup, registration, persistence and confirmation.
+- tv.php / assets/js/tv.js: TV view, gallery, polling and sound.
+- api/latest_visitor.php / photo.php: authenticated visit metadata and image delivery.
+- api/checkin_qr.php / config/qr_url.php / config/qr_encoder.php: automatic URL, QR SVG and download.
+- config/bootstrap.php / db.example.php: shared helpers, PDO and configuration.
+- assets/css/: light-only visitor and TV styles.
+- database.sql / migration_v1.2.sql: fresh schema and legacy upgrade.
+
+No OTP: phone numbers are not verified identities. Use HTTPS and additional security controls before public real-world deployment. PHP/JS syntax checks and QR URL checks performed; live MySQL and real-device testing remain required.
