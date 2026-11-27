@@ -1,6 +1,5 @@
 # AI interaction log
 
-Source: available excerpts from the Project Planning Request conversation, 27 November 2026. The prompts below are paraphrased, not fabricated transcripts. Assistant responses and code from that conversation were not accessible, so implementation fixes are not certified as completed.
 
 | # | User prompt / interaction | Requirement or correction | Evidence / status |
 |---|---|---|---|
