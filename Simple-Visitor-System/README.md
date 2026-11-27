@@ -1,4 +1,4 @@
-# House Visitor Management System v1.3
+# House Visitor Management System v1.4
 
 Simple PHP/MySQL visitor check-in with light-only responsive Apple-inspired UI, a lightweight TV display, automatic QR and a local 3-second arrival chime. No external libraries.
 
@@ -13,9 +13,9 @@ Simple PHP/MySQL visitor check-in with light-only responsive Apple-inspired UI, 
 The TV automatically uses the request hostname/domain and HTTPS scheme; when opened via localhost it tries the server's route-selected IPv4 address (the network address also visible in ipconfig) or hostname resolution. No URL form. On a machine with VPNs or multiple adapters, open TV using the correct LAN IPv4 from ipconfig if the detected address is wrong. Phone and computer must share an accessible network. On public hosting use the public domain; behind a reverse proxy configure PHP HTTPS correctly or set optional `visitor_url` in private db.php. QR encoder supports URLs up to 106 bytes. Download is SVG.
 
 ## Photos and retention
-New visitor uploads 1–3 JPEG/PNG photos, maximum 2 MiB each and 6 MiB combined, using gallery and/or camera. Actual bytes are stored in `visitor_photos` as MEDIUMBLOB, not in uploads. A database advisory lock serializes registrations and a transaction inserts photos, deletes oldest IDs above 10 total across all visitors, and saves the visit. Existing visitors still enter only reason. If all their photos have expired, TV shows a placeholder. Visitor names, numbers and visit history remain. Database backups may still contain deleted photos. TV polls every 3 seconds; latest visit stays up to 5 minutes from submission. A new visit triggers a 3-second sound after enabling audio; multiple fast visits may be skipped.
+New visitor uploads 1–3 JPEG/PNG photos, maximum 2 MiB each and 6 MiB combined, using gallery OR camera, or both. Photos are prepared in the browser before upload: large decodable images are resized and JPEG-compressed to at most 2 MiB each. A shared selection accepts up to three photos and supports removal. Unsupported/corrupt images or images too large for browser memory must be replaced. JavaScript and a modern visitor browser are required. Actual bytes are stored in `visitor_photos` as MEDIUMBLOB, not in uploads. A database advisory lock serializes registrations and a transaction inserts photos, deletes oldest IDs above 10 total across all visitors, and saves the visit. Existing visitors still enter only reason. If all their photos have expired, TV shows a placeholder. Visitor names, numbers and visit history remain. Database backups may still contain deleted photos. TV polls every 3 seconds; latest visit stays up to 5 minutes from submission. A new visit triggers a 3-second sound after enabling audio; multiple fast visits may be skipped.
 
-## Upgrade from v1.2
+## Upgrade from v1.2 or v1.3
 Replace source files, keep private config and existing database. No SQL migration required. Camera capture is a native browser hint; desktop or unsupported devices may show a normal file picker.
 
 ## Upgrade from v1.1
@@ -30,4 +30,4 @@ Back up database, config and photos. Import `migration_v1.2.sql` once into the e
 - assets/css/: light-only visitor and TV styles.
 - database.sql / migration_v1.2.sql: fresh schema and legacy upgrade.
 
-No OTP: phone numbers are not verified identities. Use HTTPS and additional security controls before public real-world deployment. PHP/JS syntax checks and QR URL checks performed; live MySQL and real-device testing remain required.
+No OTP: phone numbers are not verified identities. Use HTTPS and additional security controls before public real-world deployment. Live MySQL and real-device testing remain required.
